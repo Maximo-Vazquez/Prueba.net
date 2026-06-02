@@ -1,0 +1,89 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="_theme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="0" Class="atp-appbar">
+        <MudIconButton Icon="@Icons.Material.Rounded.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="ToggleDrawer" />
+        <div class="atp-logo ml-1 mr-2">ATP</div>
+        <MudStack Spacing="0" Class="atp-brand-text">
+            <MudText Typo="Typo.subtitle1" Class="atp-brand-title">Administracion Tributaria</MudText>
+            <MudText Typo="Typo.caption" Class="atp-brand-sub">Provincial · Chaco</MudText>
+        </MudStack>
+        <MudSpacer />
+        <MudChip T="string" Variant="Variant.Text" Icon="@Icons.Material.Rounded.BusinessCenter" Class="atp-appbar-chip">
+            Recursos Humanos
+        </MudChip>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_drawerOpen" Variant="DrawerVariant.Responsive" Elevation="0" ClipMode="DrawerClipMode.Always" Class="atp-drawer">
+        <NavMenu />
+    </MudDrawer>
+
+    <MudMainContent Class="atp-main">
+        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-8">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _drawerOpen = true;
+
+    // Brand kit ATP Chaco
+    private readonly MudTheme _theme = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#5B47D1",            // Indigo principal
+            PrimaryDarken = "#4736B0",
+            PrimaryLighten = "#E7E2FF",     // Lavanda suave
+            Secondary = "#FF2E9A",          // Magenta acento
+            SecondaryDarken = "#E01480",
+            Tertiary = "#7A4CFF",           // Violeta intenso
+            Success = "#7FA35B",            // Verde institucional
+            Info = "#5B47D1",
+            Warning = "#E08A1E",
+            Error = "#E0245E",
+            Dark = "#0B1D33",               // Azul profundo
+            AppbarBackground = "#5B47D1",
+            AppbarText = "#FFFFFF",
+            DrawerBackground = "#FFFFFF",
+            DrawerText = "#333A44",         // Gris texto
+            DrawerIcon = "#5B47D1",
+            Background = "#F2F3F6",         // Gris claro
+            Surface = "#FFFFFF",
+            TextPrimary = "#0B1D33",
+            TextSecondary = "#6B7280",
+            ActionDefault = "#6B7280",
+            LinesDefault = "#ECECF3",
+            TableLines = "#F0F0F6",
+            GrayLight = "#F2F3F6",
+            GrayLighter = "#F8F8FC"
+        },
+        LayoutProperties = new LayoutProperties
+        {
+            DefaultBorderRadius = "8px",
+            DrawerWidthLeft = "264px",
+            AppbarHeight = "64px"
+        },
+        Typography = new Typography
+        {
+            Default = new Default { FontFamily = ["Inter", "Segoe UI", "Roboto", "sans-serif"], FontSize = "0.875rem" },
+            H4 = new H4 { FontFamily = ["Poppins", "Inter", "sans-serif"], FontSize = "1.7rem", FontWeight = 700, LineHeight = 1.2 },
+            H5 = new H5 { FontFamily = ["Poppins", "Inter", "sans-serif"], FontWeight = 700 },
+            H6 = new H6 { FontFamily = ["Poppins", "Inter", "sans-serif"], FontSize = "1.1rem", FontWeight = 600 },
+            Subtitle1 = new Subtitle1 { FontFamily = ["Poppins", "Inter", "sans-serif"], FontWeight = 600 },
+            Subtitle2 = new Subtitle2 { FontWeight = 600, FontSize = "0.75rem" },
+            Button = new Button { FontFamily = ["Poppins", "Inter", "sans-serif"], TextTransform = "none", FontWeight = 600 }
+        }
+    };
+
+    private void ToggleDrawer()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+}

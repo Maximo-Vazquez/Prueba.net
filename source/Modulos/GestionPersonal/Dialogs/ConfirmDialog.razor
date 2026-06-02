@@ -1,0 +1,27 @@
+@namespace Modulos.GestionPersonal.Dialogs
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+            <MudIcon Icon="@Icon" Color="@IconColor" Size="Size.Large" />
+            <MudText Typo="Typo.body1">@ContentText</MudText>
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancelar</MudButton>
+        <MudButton Variant="Variant.Filled" Color="@ConfirmColor" OnClick="Submit">@ConfirmText</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private MudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public string ContentText { get; set; } = "¿Confirmar la accion?";
+    [Parameter] public string ConfirmText { get; set; } = "Confirmar";
+    [Parameter] public Color ConfirmColor { get; set; } = Color.Primary;
+    [Parameter] public string Icon { get; set; } = Icons.Material.Rounded.HelpOutline;
+    [Parameter] public Color IconColor { get; set; } = Color.Warning;
+
+    private void Submit() => MudDialog.Close(DialogResult.Ok(true));
+    private void Cancel() => MudDialog.Cancel();
+}

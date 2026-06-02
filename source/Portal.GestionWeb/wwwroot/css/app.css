@@ -1,0 +1,359 @@
+/* ============================================================
+   Brand Kit — ATP Chaco (Administracion Tributaria Provincial)
+   Paleta:  Indigo #5B47D1 · Azul profundo #0B1D33 · Magenta #FF2E9A
+            Violeta #7A4CFF · Lavanda #E7E2FF · Verde #7FA35B
+   Tipografia: Poppins (titulos) + Inter (texto)
+   ============================================================ */
+
+:root {
+    --atp-azul: #0B1D33;
+    --atp-indigo: #5B47D1;
+    --atp-indigo-dark: #4736B0;
+    --atp-magenta: #FF2E9A;
+    --atp-violeta: #7A4CFF;
+    --atp-lavanda: #E7E2FF;
+    --atp-verde: #7FA35B;
+    --atp-gris: #F4F5F8;
+    --atp-gris-texto: #333A44;
+    --atp-muted: #8A90A0;
+    --atp-border: #E6E7EE;
+
+    --atp-grad-indigo: linear-gradient(135deg, #0B1D33 0%, #5B47D1 100%);
+    --atp-grad-magenta: linear-gradient(135deg, #FF2E9A 0%, #7A4CFF 100%);
+
+    --atp-radius: 8px;
+    --atp-radius-lg: 12px;
+    --atp-shadow: 0 1px 2px rgba(11, 29, 51, .04), 0 2px 8px rgba(11, 29, 51, .05);
+    --atp-shadow-hover: 0 6px 18px rgba(91, 71, 209, .10), 0 2px 6px rgba(11, 29, 51, .06);
+}
+
+html, body {
+    font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--atp-gris);
+}
+
+h1, h2, h3, h4, h5, h6,
+.mud-typography-h4, .mud-typography-h5, .mud-typography-h6,
+.mud-typography-subtitle1 {
+    font-family: 'Poppins', 'Inter', sans-serif;
+}
+
+/* ============================================================
+   APP BAR
+   ============================================================ */
+.atp-appbar {
+    background: var(--atp-grad-indigo) !important;
+    color: #fff !important;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.atp-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: .92rem;
+    letter-spacing: .02em;
+    color: var(--atp-indigo);
+    background: #fff;
+}
+
+.atp-brand-title {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: .95rem;
+    line-height: 1.15;
+    color: #fff;
+}
+
+.atp-brand-sub {
+    color: rgba(255, 255, 255, .72);
+    line-height: 1;
+    font-size: .72rem;
+}
+
+.atp-appbar-chip {
+    color: #fff !important;
+    background: rgba(255, 255, 255, .14) !important;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+    .atp-brand-text { display: none; }
+}
+
+/* ============================================================
+   DRAWER / NAVEGACION
+   ============================================================ */
+.atp-drawer {
+    border-right: 1px solid var(--atp-border);
+    background-color: #fff;
+}
+
+.atp-main {
+    background-color: var(--atp-gris);
+}
+
+.mud-nav-menu {
+    padding: 12px 12px;
+}
+
+.mud-nav-link {
+    border-radius: 8px;
+    margin: 2px 0;
+    padding-top: 9px;
+    padding-bottom: 9px;
+    font-size: .88rem;
+    font-weight: 500;
+    color: var(--atp-gris-texto);
+    transition: background-color .12s ease, color .12s ease;
+}
+
+.mud-nav-link .mud-nav-link-icon {
+    font-size: 1.25rem;
+    color: var(--atp-muted);
+}
+
+.mud-nav-link:hover {
+    background-color: var(--atp-gris);
+}
+
+.mud-nav-link.active {
+    background-color: var(--atp-lavanda);
+    color: var(--atp-indigo) !important;
+    font-weight: 600;
+}
+
+.mud-nav-link.active .mud-nav-link-icon {
+    color: var(--atp-indigo) !important;
+}
+
+.nav-section-label {
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: #A6ABB8;
+    font-size: .66rem;
+    font-weight: 700;
+}
+
+/* ============================================================
+   TARJETAS / PAPER
+   ============================================================ */
+.atp-card {
+    border: 1px solid var(--atp-border);
+    border-radius: var(--atp-radius-lg) !important;
+    box-shadow: var(--atp-shadow) !important;
+    background-color: #fff;
+}
+
+.atp-card-hover {
+    transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.atp-card-hover:hover {
+    box-shadow: var(--atp-shadow-hover) !important;
+    transform: translateY(-2px);
+}
+
+/* cabecera interna de una tarjeta (titulo + accion) */
+.atp-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--atp-border);
+}
+
+.atp-card-header .atp-card-title {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--atp-azul);
+}
+
+.atp-card-header-icon {
+    color: var(--atp-indigo);
+    display: inline-flex;
+}
+
+/* ---------- KPI / stat card ---------- */
+.atp-stat {
+    position: relative;
+}
+
+.atp-stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: var(--atp-accent, var(--atp-grad-indigo));
+}
+
+.atp-stat-value {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--atp-azul);
+}
+
+.atp-stat-label {
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: .68rem;
+    font-weight: 700;
+    color: var(--atp-muted);
+}
+
+.atp-muted {
+    color: var(--atp-muted) !important;
+}
+
+/* ============================================================
+   ENCABEZADO DE PAGINA
+   ============================================================ */
+.atp-page-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.atp-page-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: var(--atp-grad-indigo);
+}
+
+.atp-page-title {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 1.55rem;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--atp-azul);
+}
+
+.atp-page-subtitle {
+    color: var(--atp-muted);
+    font-size: .85rem;
+}
+
+/* ============================================================
+   TABLAS
+   ============================================================ */
+.mud-table.atp-table {
+    border-radius: var(--atp-radius);
+    overflow: hidden;
+    border: 1px solid var(--atp-border);
+}
+
+.atp-table .mud-table-head th {
+    background-color: #FAFAFD;
+    color: var(--atp-muted) !important;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-size: .68rem;
+    font-weight: 700;
+    border-bottom: 1px solid var(--atp-border);
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.atp-table .mud-table-row:hover {
+    background-color: #FAFAFE !important;
+}
+
+.atp-table td {
+    border-bottom: 1px solid #F0F0F5;
+}
+
+/* ============================================================
+   FORMULARIOS — etiqueta de seccion
+   ============================================================ */
+.atp-form-section {
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    font-size: .68rem;
+    font-weight: 700;
+    color: var(--atp-muted);
+    margin-bottom: 4px;
+}
+
+/* ============================================================
+   BOTONES
+   ============================================================ */
+.mud-button-root {
+    border-radius: 8px;
+    text-transform: none;
+    font-family: 'Poppins', sans-serif;
+}
+
+.mud-button-filled.mud-button-filled-primary {
+    background: var(--atp-grad-indigo);
+    box-shadow: 0 3px 10px rgba(91, 71, 209, .22);
+}
+
+.mud-button-filled.mud-button-filled-primary:hover {
+    background: linear-gradient(135deg, #0B1D33 0%, #4736B0 100%);
+}
+
+/* ---------- Avatares ---------- */
+.mud-avatar.mud-avatar-filled.mud-avatar-color-primary {
+    background: var(--atp-grad-indigo);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+}
+
+/* ---------- Chips de estado ---------- */
+.mud-chip.mud-chip-size-small {
+    font-weight: 600;
+    border-radius: 6px;
+    height: 24px;
+}
+
+/* ---------- Inputs ---------- */
+.mud-input.mud-input-outlined .mud-input-outlined-border {
+    border-radius: 8px;
+}
+
+/* ---------- Tabs ---------- */
+.mud-tabs-toolbar {
+    border-bottom: 1px solid var(--atp-border);
+}
+
+.mud-tab {
+    text-transform: none;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+}
+
+.mud-tab.mud-tab-active {
+    color: var(--atp-indigo) !important;
+}
+
+.mud-tab-slider {
+    background: var(--atp-indigo) !important;
+}
+
+/* ---------- Progreso ---------- */
+.mud-progress-linear .mud-progress-linear-bar {
+    background: var(--atp-grad-indigo);
+}

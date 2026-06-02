@@ -1,0 +1,181 @@
+@page "/departments"
+@inject PersonnelService Personnel
+@inject ISnackbar Snackbar
+
+<MudStack Spacing="6">
+    <div class="atp-page-head">
+        <div class="atp-page-icon">
+            <MudIcon Icon="@Icons.Material.Rounded.AccountTree" Size="Size.Large" />
+        </div>
+        <div>
+            <MudText Typo="Typo.h4" HtmlTag="h1" Class="atp-page-title">Departamentos y cargos</MudText>
+            <MudText Class="atp-page-subtitle">Estructura organizativa y puestos</MudText>
+        </div>
+    </div>
+
+    <MudPaper Class="atp-card pa-2">
+        <MudTabs Elevation="0" PanelClass="pa-5" Color="Color.Primary" SliderColor="Color.Primary">
+            <MudTabPanel Text="Departamentos" Icon="@Icons.Material.Rounded.Apartment">
+                <MudGrid Spacing="4">
+                    <MudItem xs="12" md="4">
+                        <div class="atp-card-header">
+                            <span class="atp-card-header-icon"><MudIcon Icon="@(_department.Id == 0 ? Icons.Material.Rounded.AddBusiness : Icons.Material.Rounded.Edit)" /></span>
+                            <MudText Class="atp-card-title">@(_department.Id == 0 ? "Nuevo departamento" : "Editar departamento")</MudText>
+                        </div>
+                        <MudStack Spacing="3">
+                            <MudTextField @bind-Value="_department.Name" Label="Nombre" Required="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            <MudTextField @bind-Value="_department.ManagerName" Label="Responsable" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            <MudTextField @bind-Value="_department.Description" Label="Descripcion" Lines="3" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            <MudSwitch T="bool" @bind-Value="_department.IsActive" Label="Activo" Color="Color.Primary" />
+                            <MudDivider />
+                            <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2">
+                                <MudButton Variant="Variant.Text" OnClick="NewDepartment">Limpiar</MudButton>
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Save" OnClick="SaveDepartment">Guardar</MudButton>
+                            </MudStack>
+                        </MudStack>
+                    </MudItem>
+                    <MudItem xs="12" md="8">
+                        <MudTable Items="_departments" Hover="true" Elevation="0" Class="atp-table" Breakpoint="Breakpoint.Sm">
+                            <HeaderContent>
+                                <MudTh>Departamento</MudTh>
+                                <MudTh>Responsable</MudTh>
+                                <MudTh>Personas</MudTh>
+                                <MudTh>Estado</MudTh>
+                                <MudTh Style="text-align:right">Acciones</MudTh>
+                            </HeaderContent>
+                            <RowTemplate Context="department">
+                                <MudTd DataLabel="Departamento">
+                                    <MudText Typo="Typo.body2">@department.Name</MudText>
+                                    <MudText Typo="Typo.caption" Class="atp-muted">@department.Description</MudText>
+                                </MudTd>
+                                <MudTd DataLabel="Responsable">@department.ManagerName</MudTd>
+                                <MudTd DataLabel="Personas">
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary">@department.Employees.Count</MudChip>
+                                </MudTd>
+                                <MudTd DataLabel="Estado">
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Filled" Color="@(department.IsActive ? Color.Success : Color.Default)">
+                                        @(department.IsActive ? "Activo" : "Inactivo")
+                                    </MudChip>
+                                </MudTd>
+                                <MudTd Style="text-align:right">
+                                    <MudIconButton Icon="@Icons.Material.Rounded.Edit" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditDepartment(department))" />
+                                </MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    </MudItem>
+                </MudGrid>
+            </MudTabPanel>
+
+            <MudTabPanel Text="Cargos" Icon="@Icons.Material.Rounded.Badge">
+                <MudGrid Spacing="4">
+                    <MudItem xs="12" md="4">
+                        <div class="atp-card-header">
+                            <span class="atp-card-header-icon"><MudIcon Icon="@(_position.Id == 0 ? Icons.Material.Rounded.AddCard : Icons.Material.Rounded.Edit)" /></span>
+                            <MudText Class="atp-card-title">@(_position.Id == 0 ? "Nuevo cargo" : "Editar cargo")</MudText>
+                        </div>
+                        <MudStack Spacing="3">
+                            <MudTextField @bind-Value="_position.Title" Label="Titulo" Required="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            <MudTextField @bind-Value="_position.Level" Label="Nivel" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            <MudNumericField T="decimal" @bind-Value="_position.BaseSalary" Label="Salario base" Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" Adornment="Adornment.Start" AdornmentText="$" />
+                            <MudSwitch T="bool" @bind-Value="_position.IsActive" Label="Activo" Color="Color.Primary" />
+                            <MudDivider />
+                            <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2">
+                                <MudButton Variant="Variant.Text" OnClick="NewPosition">Limpiar</MudButton>
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Save" OnClick="SavePosition">Guardar</MudButton>
+                            </MudStack>
+                        </MudStack>
+                    </MudItem>
+                    <MudItem xs="12" md="8">
+                        <MudTable Items="_positions" Hover="true" Elevation="0" Class="atp-table" Breakpoint="Breakpoint.Sm">
+                            <HeaderContent>
+                                <MudTh>Cargo</MudTh>
+                                <MudTh>Nivel</MudTh>
+                                <MudTh Style="text-align:right">Salario base</MudTh>
+                                <MudTh>Estado</MudTh>
+                                <MudTh Style="text-align:right">Acciones</MudTh>
+                            </HeaderContent>
+                            <RowTemplate Context="position">
+                                <MudTd DataLabel="Cargo">@position.Title</MudTd>
+                                <MudTd DataLabel="Nivel">@position.Level</MudTd>
+                                <MudTd DataLabel="Salario base" Style="text-align:right">@Money(position.BaseSalary)</MudTd>
+                                <MudTd DataLabel="Estado">
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Filled" Color="@(position.IsActive ? Color.Success : Color.Default)">
+                                        @(position.IsActive ? "Activo" : "Inactivo")
+                                    </MudChip>
+                                </MudTd>
+                                <MudTd Style="text-align:right">
+                                    <MudIconButton Icon="@Icons.Material.Rounded.Edit" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditPosition(position))" />
+                                </MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    </MudItem>
+                </MudGrid>
+            </MudTabPanel>
+        </MudTabs>
+    </MudPaper>
+</MudStack>
+
+@code {
+    private static readonly CultureInfo Ar = CultureInfo.GetCultureInfo("es-AR");
+    private List<Department> _departments = [];
+    private List<Portal.Negocio.Models.Position> _positions = [];
+    private Department _department = new();
+    private Portal.Negocio.Models.Position _position = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _departments = await Personnel.GetDepartmentsAsync();
+        _positions = await Personnel.GetPositionsAsync();
+    }
+
+    private void NewDepartment() => _department = new Department();
+
+    private void EditDepartment(Department department)
+    {
+        _department = new Department
+        {
+            Id = department.Id,
+            Name = department.Name,
+            Description = department.Description,
+            ManagerName = department.ManagerName,
+            IsActive = department.IsActive
+        };
+    }
+
+    private async Task SaveDepartment()
+    {
+        await Personnel.SaveDepartmentAsync(_department);
+        Snackbar.Add("Departamento guardado.", Severity.Success);
+        NewDepartment();
+        await LoadAsync();
+    }
+
+    private void NewPosition() => _position = new Portal.Negocio.Models.Position();
+
+    private void EditPosition(Portal.Negocio.Models.Position position)
+    {
+        _position = new Portal.Negocio.Models.Position
+        {
+            Id = position.Id,
+            Title = position.Title,
+            Level = position.Level,
+            BaseSalary = position.BaseSalary,
+            IsActive = position.IsActive
+        };
+    }
+
+    private async Task SavePosition()
+    {
+        await Personnel.SavePositionAsync(_position);
+        Snackbar.Add("Cargo guardado.", Severity.Success);
+        NewPosition();
+        await LoadAsync();
+    }
+
+    private static string Money(decimal value) => value.ToString("C0", Ar);
+}

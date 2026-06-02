@@ -1,0 +1,275 @@
+@page "/payroll"
+@inject PersonnelService Personnel
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+<MudStack Spacing="6">
+    <div class="atp-page-head">
+        <div class="atp-page-icon">
+            <MudIcon Icon="@Icons.Material.Rounded.Payments" Size="Size.Large" />
+        </div>
+        <div>
+            <MudText Typo="Typo.h4" HtmlTag="h1" Class="atp-page-title">Nomina</MudText>
+            <MudText Class="atp-page-subtitle">Liquidaciones y recibos de sueldo del personal</MudText>
+        </div>
+        <MudSpacer />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Add" OnClick="@(() => OpenDialog(null))">Nueva liquidacion</MudButton>
+    </div>
+
+    @if (_loading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" Rounded="true" />
+    }
+    else
+    {
+        <!-- KPIs -->
+        <MudGrid Spacing="4">
+            <MudItem xs="12" sm="6" md="3">
+                <MudPaper Class="atp-card atp-card-hover atp-stat pa-5" Style="--atp-accent:linear-gradient(135deg,#5B47D1,#7A4CFF)">
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                        <MudStack Spacing="1">
+                            <MudText Class="atp-stat-label">Total neto</MudText>
+                            <MudText Class="atp-stat-value">@Money(_filtered.Sum(i => i.NetSalary))</MudText>
+                            <MudText Typo="Typo.caption" Class="atp-muted">@_filtered.Count liquidaciones</MudText>
+                        </MudStack>
+                        <div class="atp-stat-icon"><MudIcon Icon="@Icons.Material.Rounded.AccountBalanceWallet" /></div>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudPaper Class="atp-card atp-card-hover atp-stat pa-5" Style="--atp-accent:linear-gradient(135deg,#E08A1E,#FF2E9A)">
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                        <MudStack Spacing="1">
+                            <MudText Class="atp-stat-label">Borradores</MudText>
+                            <MudText Class="atp-stat-value">@_items.Count(i => i.Status == PayrollStatus.Draft)</MudText>
+                            <MudText Typo="Typo.caption" Class="atp-muted">Por revisar</MudText>
+                        </MudStack>
+                        <div class="atp-stat-icon"><MudIcon Icon="@Icons.Material.Rounded.EditNote" /></div>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudPaper Class="atp-card atp-card-hover atp-stat pa-5" Style="--atp-accent:linear-gradient(135deg,#0B1D33,#5B47D1)">
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                        <MudStack Spacing="1">
+                            <MudText Class="atp-stat-label">Revisadas</MudText>
+                            <MudText Class="atp-stat-value">@_items.Count(i => i.Status == PayrollStatus.Reviewed)</MudText>
+                            <MudText Typo="Typo.caption" Class="atp-muted">Listas para pagar</MudText>
+                        </MudStack>
+                        <div class="atp-stat-icon"><MudIcon Icon="@Icons.Material.Rounded.FactCheck" /></div>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudPaper Class="atp-card atp-card-hover atp-stat pa-5" Style="--atp-accent:linear-gradient(135deg,#5B7E3A,#7FA35B)">
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                        <MudStack Spacing="1">
+                            <MudText Class="atp-stat-label">Pagadas</MudText>
+                            <MudText Class="atp-stat-value">@_items.Count(i => i.Status == PayrollStatus.Paid)</MudText>
+                            <MudText Typo="Typo.caption" Class="atp-muted">@Money(_items.Where(i => i.Status == PayrollStatus.Paid).Sum(i => i.NetSalary))</MudText>
+                        </MudStack>
+                        <div class="atp-stat-icon"><MudIcon Icon="@Icons.Material.Rounded.CheckCircle" /></div>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+
+        <!-- Tabla -->
+        <MudPaper Class="atp-card pa-5">
+            <div class="atp-card-header">
+                <span class="atp-card-header-icon"><MudIcon Icon="@Icons.Material.Rounded.ReceiptLong" /></span>
+                <MudText Class="atp-card-title">Liquidaciones</MudText>
+                <MudSpacer />
+                <MudTextField @bind-Value="_search" Placeholder="Buscar empleado o periodo..." Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Rounded.Search" Immediate="true" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" Style="max-width:260px" Class="mr-2" />
+                <MudSelect T="PayrollStatus?" @bind-Value="_statusFilter" Clearable="true" Placeholder="Estado"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:150px">
+                    @foreach (var status in Enum.GetValues<PayrollStatus>())
+                    {
+                        <MudSelectItem T="PayrollStatus?" Value="@status">@StatusLabel(status)</MudSelectItem>
+                    }
+                </MudSelect>
+            </div>
+
+            <MudTable Items="_filtered" Hover="true" Elevation="0" Class="atp-table" Breakpoint="Breakpoint.Sm"
+                      Loading="_loading" SortLabel="Ordenar">
+                <HeaderContent>
+                    <MudTh><MudTableSortLabel SortBy="new Func<PayrollItem, object>(i => i.Period)">Periodo</MudTableSortLabel></MudTh>
+                    <MudTh>Empleado</MudTh>
+                    <MudTh>Area</MudTh>
+                    <MudTh Style="text-align:right">Bruto</MudTh>
+                    <MudTh Style="text-align:right">Desc.</MudTh>
+                    <MudTh Style="text-align:right">Bonos</MudTh>
+                    <MudTh Style="text-align:right"><MudTableSortLabel SortBy="new Func<PayrollItem, object>(i => i.NetSalary)">Neto</MudTableSortLabel></MudTh>
+                    <MudTh>Estado</MudTh>
+                    <MudTh Style="text-align:right">Acciones</MudTh>
+                </HeaderContent>
+                <RowTemplate Context="item">
+                    <MudTd DataLabel="Periodo">
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default">@item.Period</MudChip>
+                    </MudTd>
+                    <MudTd DataLabel="Empleado">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+                            <MudAvatar Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled">@Initials(item.Employee?.FullName)</MudAvatar>
+                            <MudText Typo="Typo.body2">@item.Employee?.FullName</MudText>
+                        </MudStack>
+                    </MudTd>
+                    <MudTd DataLabel="Area">@item.Employee?.Department?.Name</MudTd>
+                    <MudTd DataLabel="Bruto" Style="text-align:right">@Money(item.GrossSalary)</MudTd>
+                    <MudTd DataLabel="Desc." Style="text-align:right;color:#E0245E">-@Money(item.Deductions)</MudTd>
+                    <MudTd DataLabel="Bonos" Style="text-align:right;color:#5B7E3A">+@Money(item.Bonuses)</MudTd>
+                    <MudTd DataLabel="Neto" Style="text-align:right;font-weight:700">@Money(item.NetSalary)</MudTd>
+                    <MudTd DataLabel="Estado">
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Filled" Color="@PayrollColor(item.Status)" Icon="@StatusIcon(item.Status)">@StatusLabel(item.Status)</MudChip>
+                    </MudTd>
+                    <MudTd Style="text-align:right">
+                        <MudMenu Icon="@Icons.Material.Rounded.MoreVert" Dense="true" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                            <MudMenuItem Icon="@Icons.Material.Rounded.Edit" OnClick="@(() => OpenDialog(item))">Editar</MudMenuItem>
+                            @if (item.Status == PayrollStatus.Draft)
+                            {
+                                <MudMenuItem Icon="@Icons.Material.Rounded.FactCheck" IconColor="Color.Info" OnClick="@(() => ChangeStatus(item, PayrollStatus.Reviewed))">Marcar revisada</MudMenuItem>
+                            }
+                            @if (item.Status == PayrollStatus.Reviewed)
+                            {
+                                <MudMenuItem Icon="@Icons.Material.Rounded.Paid" IconColor="Color.Success" OnClick="@(() => ChangeStatus(item, PayrollStatus.Paid))">Marcar pagada</MudMenuItem>
+                            }
+                            <MudDivider />
+                            <MudMenuItem Icon="@Icons.Material.Rounded.DeleteOutline" IconColor="Color.Error" OnClick="@(() => DeleteItem(item))">Eliminar</MudMenuItem>
+                        </MudMenu>
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudStack AlignItems="AlignItems.Center" Class="py-8" Spacing="3">
+                        <MudIcon Icon="@Icons.Material.Rounded.ReceiptLong" Size="Size.Large" Class="atp-muted" />
+                        <MudText Class="atp-muted">No hay liquidaciones que coincidan con el filtro.</MudText>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Add" OnClick="@(() => OpenDialog(null))">Crear la primera</MudButton>
+                    </MudStack>
+                </NoRecordsContent>
+                <PagerContent>
+                    <MudTablePager PageSizeOptions="new[] { 10, 25, 50 }" />
+                </PagerContent>
+            </MudTable>
+        </MudPaper>
+    }
+</MudStack>
+
+@code {
+    private static readonly CultureInfo Ar = CultureInfo.GetCultureInfo("es-AR");
+    private List<PayrollItem> _items = [];
+    private List<Employee> _employees = [];
+    private bool _loading = true;
+    private string _search = string.Empty;
+    private PayrollStatus? _statusFilter;
+
+    private List<PayrollItem> _filtered => _items
+        .Where(i => _statusFilter is null || i.Status == _statusFilter)
+        .Where(i => string.IsNullOrWhiteSpace(_search)
+            || (i.Employee?.FullName.Contains(_search, StringComparison.OrdinalIgnoreCase) ?? false)
+            || i.Period.Contains(_search, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _items = await Personnel.GetPayrollItemsAsync();
+        _employees = await Personnel.GetEmployeesAsync();
+        _loading = false;
+    }
+
+    private async Task OpenDialog(PayrollItem? source)
+    {
+        var model = source is null
+            ? new PayrollItem { Period = DateTime.Today.ToString("yyyy-MM"), Status = PayrollStatus.Draft }
+            : new PayrollItem
+            {
+                Id = source.Id,
+                EmployeeId = source.EmployeeId,
+                Period = source.Period,
+                GrossSalary = source.GrossSalary,
+                Deductions = source.Deductions,
+                Bonuses = source.Bonuses,
+                Status = source.Status
+            };
+
+        var parameters = new DialogParameters<PayrollDialog>
+        {
+            { x => x.Model, model },
+            { x => x.Employees, _employees }
+        };
+        var options = new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true, BackdropClick = false };
+        var dialog = await DialogService.ShowAsync<PayrollDialog>(null, parameters, options);
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: PayrollItem saved })
+        {
+            await Personnel.SavePayrollItemAsync(saved);
+            Snackbar.Add(source is null ? "Liquidacion creada correctamente." : "Liquidacion actualizada.", Severity.Success);
+            await LoadAsync();
+        }
+    }
+
+    private async Task ChangeStatus(PayrollItem item, PayrollStatus status)
+    {
+        item.Status = status;
+        await Personnel.SavePayrollItemAsync(item);
+        Snackbar.Add($"{item.Employee?.FullName}: liquidacion marcada como {StatusLabel(status).ToLower()}.", Severity.Info);
+        await LoadAsync();
+    }
+
+    private async Task DeleteItem(PayrollItem item)
+    {
+        var parameters = new DialogParameters<ConfirmDialog>
+        {
+            { x => x.ContentText, $"¿Eliminar la liquidacion de {item.Employee?.FullName} del periodo {item.Period}? Esta accion no se puede deshacer." },
+            { x => x.ConfirmText, "Eliminar" },
+            { x => x.ConfirmColor, Color.Error },
+            { x => x.Icon, Icons.Material.Rounded.DeleteForever },
+            { x => x.IconColor, Color.Error }
+        };
+        var dialog = await DialogService.ShowAsync<ConfirmDialog>("Confirmar eliminacion", parameters,
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true });
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false })
+        {
+            await Personnel.DeletePayrollItemAsync(item.Id);
+            Snackbar.Add("Liquidacion eliminada.", Severity.Success);
+            await LoadAsync();
+        }
+    }
+
+    private static string Money(decimal value) => value.ToString("C0", Ar);
+
+    private static string Initials(string? fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName)) return "?";
+        var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 1 ? parts[0][..1].ToUpperInvariant() : $"{parts[0][0]}{parts[^1][0]}".ToUpperInvariant();
+    }
+
+    private static string StatusLabel(PayrollStatus status) => status switch
+    {
+        PayrollStatus.Draft => "Borrador",
+        PayrollStatus.Reviewed => "Revisada",
+        PayrollStatus.Paid => "Pagada",
+        _ => status.ToString()
+    };
+
+    private static string StatusIcon(PayrollStatus status) => status switch
+    {
+        PayrollStatus.Draft => Icons.Material.Rounded.EditNote,
+        PayrollStatus.Reviewed => Icons.Material.Rounded.FactCheck,
+        PayrollStatus.Paid => Icons.Material.Rounded.CheckCircle,
+        _ => Icons.Material.Rounded.Circle
+    };
+
+    private static Color PayrollColor(PayrollStatus status) => status switch
+    {
+        PayrollStatus.Paid => Color.Success,
+        PayrollStatus.Reviewed => Color.Info,
+        _ => Color.Warning
+    };
+}

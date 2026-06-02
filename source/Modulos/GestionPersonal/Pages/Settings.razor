@@ -1,0 +1,49 @@
+@page "/settings"
+@inject IConfiguration Configuration
+
+<MudStack Spacing="6">
+    <div class="atp-page-head">
+        <div class="atp-page-icon">
+            <MudIcon Icon="@Icons.Material.Rounded.Settings" Size="Size.Large" />
+        </div>
+        <div>
+            <MudText Typo="Typo.h4" HtmlTag="h1" Class="atp-page-title">Configuracion</MudText>
+            <MudText Class="atp-page-subtitle">Informacion del sistema y modulos</MudText>
+        </div>
+    </div>
+
+    <MudGrid Spacing="4">
+        <MudItem xs="12" md="6">
+            <MudPaper Class="atp-card pa-5" Style="height:100%">
+                <div class="atp-card-header">
+                    <span class="atp-card-header-icon"><MudIcon Icon="@Icons.Material.Rounded.Storage" /></span>
+                    <MudText Class="atp-card-title">Base de datos</MudText>
+                </div>
+                <MudList T="string" Dense="true" Class="pa-0">
+                    <MudListItem Icon="@Icons.Material.Rounded.Dns" IconColor="Color.Primary">Motor: PostgreSQL</MudListItem>
+                    <MudListItem Icon="@Icons.Material.Rounded.Link" IconColor="Color.Primary">Conexion: appsettings.json / ConnectionStrings:Postgres</MudListItem>
+                    <MudListItem Icon="@Icons.Material.Rounded.AutoFixHigh" IconColor="Color.Primary">Inicio: crea tablas y datos semilla con EnsureCreated</MudListItem>
+                </MudList>
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mt-3" Dense="true">
+                    Cambia usuario, password, host y base en appsettings.json antes de ejecutar en tu entorno.
+                </MudAlert>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Class="atp-card pa-5" Style="height:100%">
+                <div class="atp-card-header">
+                    <span class="atp-card-header-icon"><MudIcon Icon="@Icons.Material.Rounded.Widgets" /></span>
+                    <MudText Class="atp-card-title">Modulos incluidos</MudText>
+                </div>
+                <MudList T="string" Dense="true" Class="pa-0">
+                    <MudListItem Icon="@Icons.Material.Rounded.SpaceDashboard" IconColor="Color.Primary">Dashboard operativo</MudListItem>
+                    <MudListItem Icon="@Icons.Material.Rounded.Groups" IconColor="Color.Primary">CRUD de empleados</MudListItem>
+                    <MudListItem Icon="@Icons.Material.Rounded.AccountTree" IconColor="Color.Primary">Departamentos y cargos</MudListItem>
+                    <MudListItem Icon="@Icons.Material.Rounded.EventBusy" IconColor="Color.Primary">Ausencias y aprobaciones</MudListItem>
+                    <MudListItem Icon="@Icons.Material.Rounded.Payments" IconColor="Color.Primary">Nomina mensual</MudListItem>
+                </MudList>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudStack>

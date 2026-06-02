@@ -1,0 +1,51 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Portal.GestionWeb", "Portal.GestionWeb\Portal.GestionWeb.csproj", "{08AB0131-74A2-4D0A-9BC3-3C0D0037D0EC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Portal.Negocio", "Portal.Negocio\Portal.Negocio.csproj", "{F2E0232C-4900-4827-9222-0F0D81DFC7D5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Portal.Compartidos", "Portal.Compartidos\Portal.Compartidos.csproj", "{635DBF57-EFB5-42B4-8081-16A0AB38B00E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Portal.Utilidades", "Portal.Utilidades\Portal.Utilidades.csproj", "{FC7B564D-7F95-4B68-AEF0-C5E89F9BF4A6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Modulos", "Modulos", "{49892EA1-7D8B-45F3-BDCD-F746A8FBC6C2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Modulos.GestionPersonal", "Modulos\GestionPersonal\Modulos.GestionPersonal.csproj", "{319A44DF-ECEA-46BA-BA07-0101E3F7590F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{08AB0131-74A2-4D0A-9BC3-3C0D0037D0EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08AB0131-74A2-4D0A-9BC3-3C0D0037D0EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08AB0131-74A2-4D0A-9BC3-3C0D0037D0EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08AB0131-74A2-4D0A-9BC3-3C0D0037D0EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F2E0232C-4900-4827-9222-0F0D81DFC7D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F2E0232C-4900-4827-9222-0F0D81DFC7D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F2E0232C-4900-4827-9222-0F0D81DFC7D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F2E0232C-4900-4827-9222-0F0D81DFC7D5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{635DBF57-EFB5-42B4-8081-16A0AB38B00E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{635DBF57-EFB5-42B4-8081-16A0AB38B00E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{635DBF57-EFB5-42B4-8081-16A0AB38B00E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{635DBF57-EFB5-42B4-8081-16A0AB38B00E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FC7B564D-7F95-4B68-AEF0-C5E89F9BF4A6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FC7B564D-7F95-4B68-AEF0-C5E89F9BF4A6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FC7B564D-7F95-4B68-AEF0-C5E89F9BF4A6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FC7B564D-7F95-4B68-AEF0-C5E89F9BF4A6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{319A44DF-ECEA-46BA-BA07-0101E3F7590F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{319A44DF-ECEA-46BA-BA07-0101E3F7590F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{319A44DF-ECEA-46BA-BA07-0101E3F7590F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{319A44DF-ECEA-46BA-BA07-0101E3F7590F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{319A44DF-ECEA-46BA-BA07-0101E3F7590F} = {49892EA1-7D8B-45F3-BDCD-F746A8FBC6C2}
+	EndGlobalSection
+EndGlobal

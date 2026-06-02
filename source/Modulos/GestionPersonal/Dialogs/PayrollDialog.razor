@@ -1,0 +1,152 @@
+@namespace Modulos.GestionPersonal.Dialogs
+@using System.Globalization
+
+<MudDialog>
+    <TitleContent>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+            <span class="atp-page-icon" style="width:40px;height:40px;border-radius:10px">
+                <MudIcon Icon="@(Model.Id == 0 ? Icons.Material.Rounded.RequestQuote : Icons.Material.Rounded.Edit)" />
+            </span>
+            <div>
+                <MudText Typo="Typo.h6">@(Model.Id == 0 ? "Nueva liquidacion" : "Editar liquidacion")</MudText>
+                <MudText Typo="Typo.caption" Class="atp-muted">Complete los datos del recibo de sueldo</MudText>
+            </div>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" @bind-IsValid="_valid">
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="7">
+                    <MudText Class="atp-form-section">Empleado</MudText>
+                    <MudSelect T="int" Value="Model.EmployeeId" ValueChanged="OnEmployeeChanged"
+                               Required="true" Variant="Variant.Outlined" Margin="Margin.Dense" RequiredError="Seleccione un empleado">
+                        @foreach (var employee in Employees)
+                        {
+                            <MudSelectItem T="int" Value="@employee.Id">@employee.FullName - @employee.Position?.Title</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="5">
+                    <MudText Class="atp-form-section">Periodo</MudText>
+                    <MudTextField @bind-Value="Model.Period" Required="true" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  Placeholder="2026-06" HelperText="Formato yyyy-MM" Validation="@(new Func<string, string?>(ValidatePeriod))" />
+                </MudItem>
+
+                <MudItem xs="12">
+                    <MudDivider Class="my-1" />
+                    <MudText Class="atp-form-section mt-2">Importes</MudText>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudNumericField T="decimal" @bind-Value="Model.GrossSalary" Label="Bruto" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     Min="0" Adornment="Adornment.Start" AdornmentText="$" Immediate="true" />
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudNumericField T="decimal" @bind-Value="Model.Deductions" Label="Descuentos" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     Min="0" Adornment="Adornment.Start" AdornmentText="$" Immediate="true" />
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudNumericField T="decimal" @bind-Value="Model.Bonuses" Label="Bonos" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     Min="0" Adornment="Adornment.Start" AdornmentText="$" Immediate="true" />
+                </MudItem>
+
+                <MudItem xs="12" sm="6">
+                    <MudText Class="atp-form-section">Estado</MudText>
+                    <MudSelect T="PayrollStatus" @bind-Value="Model.Status" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var status in Enum.GetValues<PayrollStatus>())
+                        {
+                            <MudSelectItem T="PayrollStatus" Value="@status">@StatusLabel(status)</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6" Class="d-flex align-end">
+                    <MudPaper Elevation="0" Class="pa-3" Style="background:var(--atp-lavanda);border-radius:8px;width:100%">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                            <MudText Typo="Typo.body2" Style="color:var(--atp-indigo-dark);font-weight:600">Neto a pagar</MudText>
+                            <MudText Typo="Typo.h6" Style="color:var(--atp-indigo-dark)">@Money(Model.NetSalary)</MudText>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+
+                @if (Model.Deductions > Model.GrossSalary)
+                {
+                    <MudItem xs="12">
+                        <MudAlert Severity="Severity.Warning" Dense="true" Variant="Variant.Outlined">
+                            Los descuentos superan el salario bruto. Verifique los importes.
+                        </MudAlert>
+                    </MudItem>
+                }
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancelar</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Save"
+                   Disabled="_saving" OnClick="Submit">
+            @if (_saving)
+            {
+                <MudProgressCircular Class="mr-2" Size="Size.Small" Indeterminate="true" />
+            }
+            Guardar
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private MudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public PayrollItem Model { get; set; } = new();
+    [Parameter] public List<Employee> Employees { get; set; } = [];
+
+    private MudForm? _form;
+    private bool _valid;
+    private bool _saving;
+
+    private static readonly CultureInfo Ar = CultureInfo.GetCultureInfo("es-AR");
+
+    private void OnEmployeeChanged(int employeeId)
+    {
+        Model.EmployeeId = employeeId;
+        var emp = Employees.FirstOrDefault(e => e.Id == Model.EmployeeId);
+        if (emp?.Position is not null && Model.GrossSalary == 0)
+        {
+            Model.GrossSalary = emp.Position.BaseSalary;
+            Model.Deductions = Math.Round(emp.Position.BaseSalary * 0.17m, 2);
+        }
+    }
+
+    private static string? ValidatePeriod(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return "El periodo es obligatorio";
+        return DateTime.TryParseExact(value, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)
+            ? null
+            : "Use el formato yyyy-MM";
+    }
+
+    private async Task Submit()
+    {
+        if (_form is not null)
+        {
+            await _form.Validate();
+            if (!_form.IsValid)
+            {
+                return;
+            }
+        }
+
+        _saving = true;
+        MudDialog.Close(DialogResult.Ok(Model));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+
+    private static string Money(decimal value) => value.ToString("C0", Ar);
+
+    private static string StatusLabel(PayrollStatus status) => status switch
+    {
+        PayrollStatus.Draft => "Borrador",
+        PayrollStatus.Reviewed => "Revisada",
+        PayrollStatus.Paid => "Pagada",
+        _ => status.ToString()
+    };
+}

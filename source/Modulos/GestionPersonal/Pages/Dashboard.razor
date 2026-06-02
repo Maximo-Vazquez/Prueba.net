@@ -1,0 +1,140 @@
+@page "/"
+@inject PersonnelService Personnel
+
+<MudStack Spacing="6">
+    <div class="atp-page-head">
+        <div class="atp-page-icon">
+            <MudIcon Icon="@Icons.Material.Rounded.SpaceDashboard" Size="Size.Large" />
+        </div>
+        <div>
+            <MudText Typo="Typo.h4" HtmlTag="h1" Class="atp-page-title">Resumen</MudText>
+            <MudText Class="atp-page-subtitle">Vista general de la operacion de recursos humanos</MudText>
+        </div>
+    </div>
+
+    @if (_summary is null)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" Rounded="true" />
+    }
+    else
+    {
+        <MudGrid Spacing="4">
+            @foreach (var card in StatCards())
+            {
+                <MudItem xs="12" sm="6" md="3">
+                    <MudPaper Class="atp-card atp-card-hover atp-stat pa-5" Style="@($"--atp-accent:{card.Accent}")">
+                        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                            <MudStack Spacing="1">
+                                <MudText Class="atp-stat-label">@card.Label</MudText>
+                                <MudText Class="atp-stat-value">@card.Value</MudText>
+                                <MudText Typo="Typo.caption" Class="atp-muted">@card.Caption</MudText>
+                            </MudStack>
+                            <div class="atp-stat-icon">
+                                <MudIcon Icon="@card.Icon" />
+                            </div>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+            }
+        </MudGrid>
+
+        <MudGrid Spacing="4">
+            <MudItem xs="12" md="8">
+                <MudPaper Class="atp-card pa-5" Style="height:100%">
+                    <div class="atp-card-header">
+                        <span class="atp-card-header-icon"><MudIcon Icon="@Icons.Material.Rounded.Groups" /></span>
+                        <MudText Class="atp-card-title">Personal reciente</MudText>
+                        <MudSpacer />
+                        <MudButton Href="/employees" Variant="Variant.Text" Color="Color.Primary" EndIcon="@Icons.Material.Rounded.ArrowForward" Size="Size.Small">Ver todos</MudButton>
+                    </div>
+                    <MudTable Items="_employees" Hover="true" Elevation="0" Class="atp-table" Breakpoint="Breakpoint.Sm">
+                        <HeaderContent>
+                            <MudTh>Empleado</MudTh>
+                            <MudTh>Area</MudTh>
+                            <MudTh>Cargo</MudTh>
+                            <MudTh Style="text-align:right">Estado</MudTh>
+                        </HeaderContent>
+                        <RowTemplate Context="employee">
+                            <MudTd DataLabel="Empleado">
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+                                    <MudAvatar Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled">@Initials(employee.FullName)</MudAvatar>
+                                    <MudText Typo="Typo.body2">@employee.FullName</MudText>
+                                </MudStack>
+                            </MudTd>
+                            <MudTd DataLabel="Area">@employee.Department?.Name</MudTd>
+                            <MudTd DataLabel="Cargo">@employee.Position?.Title</MudTd>
+                            <MudTd DataLabel="Estado" Style="text-align:right">
+                                <MudChip T="string" Color="@StatusColor(employee.Status)" Size="Size.Small" Variant="Variant.Filled">@StatusLabel(employee.Status)</MudChip>
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudPaper Class="atp-card pa-5" Style="height:100%">
+                    <div class="atp-card-header">
+                        <span class="atp-card-header-icon"><MudIcon Icon="@Icons.Material.Rounded.Bolt" /></span>
+                        <MudText Class="atp-card-title">Accesos rapidos</MudText>
+                    </div>
+                    <MudStack Spacing="3">
+                        <MudButton Href="/employees" FullWidth="true" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.PersonAdd">Gestionar empleados</MudButton>
+                        <MudButton Href="/absences" FullWidth="true" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.EventAvailable">Revisar ausencias</MudButton>
+                        <MudButton Href="/payroll" FullWidth="true" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Payments">Procesar nomina</MudButton>
+                        <MudButton Href="/departments" FullWidth="true" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.AccountTree">Ver areas y cargos</MudButton>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    }
+</MudStack>
+
+@code {
+    private PersonnelSummary? _summary;
+    private List<Employee> _employees = [];
+    private static readonly CultureInfo Ar = CultureInfo.GetCultureInfo("es-AR");
+
+    private record StatCard(string Label, string Value, string Caption, string Icon, string Accent);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _summary = await Personnel.GetSummaryAsync();
+        _employees = (await Personnel.GetEmployeesAsync()).Take(6).ToList();
+    }
+
+    private List<StatCard> StatCards() =>
+    [
+        new("Empleados", _summary!.TotalEmployees.ToString(), "Total registrado", Icons.Material.Rounded.Groups, "linear-gradient(135deg,#0B1D33,#5B47D1)"),
+        new("Activos", _summary.ActiveEmployees.ToString(), "Disponibles ahora", Icons.Material.Rounded.CheckCircle, "linear-gradient(135deg,#5B7E3A,#7FA35B)"),
+        new("Ausencias pendientes", _summary.PendingAbsences.ToString(), "Requieren aprobacion", Icons.Material.Rounded.PendingActions, "linear-gradient(135deg,#FF2E9A,#7A4CFF)"),
+        new("Nomina mensual", Money(_summary.MonthlyPayroll), DateTime.Today.ToString("yyyy-MM"), Icons.Material.Rounded.Payments, "linear-gradient(135deg,#5B47D1,#7A4CFF)")
+    ];
+
+    private static string Money(decimal value) => value.ToString("C0", Ar);
+
+    private static string Initials(string fullName)
+    {
+        var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length switch
+        {
+            0 => "?",
+            1 => parts[0][..1].ToUpperInvariant(),
+            _ => $"{parts[0][0]}{parts[^1][0]}".ToUpperInvariant()
+        };
+    }
+
+    private static string StatusLabel(EmploymentStatus status) => status switch
+    {
+        EmploymentStatus.Active => "Activo",
+        EmploymentStatus.OnLeave => "Licencia",
+        EmploymentStatus.Suspended => "Suspendido",
+        _ => status.ToString()
+    };
+
+    private static Color StatusColor(EmploymentStatus status) => status switch
+    {
+        EmploymentStatus.Active => Color.Success,
+        EmploymentStatus.OnLeave => Color.Info,
+        EmploymentStatus.Suspended => Color.Warning,
+        _ => Color.Default
+    };
+}

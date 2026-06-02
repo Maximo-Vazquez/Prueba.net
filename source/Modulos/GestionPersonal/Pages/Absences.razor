@@ -1,0 +1,175 @@
+@page "/absences"
+@inject PersonnelService Personnel
+@inject ISnackbar Snackbar
+
+<MudStack Spacing="6">
+    <div class="atp-page-head">
+        <div class="atp-page-icon">
+            <MudIcon Icon="@Icons.Material.Rounded.EventBusy" Size="Size.Large" />
+        </div>
+        <div>
+            <MudText Typo="Typo.h4" HtmlTag="h1" Class="atp-page-title">Ausencias</MudText>
+            <MudText Class="atp-page-subtitle">Registro y aprobacion de licencias</MudText>
+        </div>
+        <MudSpacer />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Add" OnClick="NewAbsence">Nueva ausencia</MudButton>
+    </div>
+
+    <MudGrid Spacing="4">
+        <MudItem xs="12" md="4">
+            <MudPaper Class="atp-card pa-5">
+                <div class="atp-card-header">
+                    <span class="atp-card-header-icon"><MudIcon Icon="@(_absence.Id == 0 ? Icons.Material.Rounded.PostAdd : Icons.Material.Rounded.Edit)" /></span>
+                    <MudText Class="atp-card-title">@(_absence.Id == 0 ? "Registrar ausencia" : "Editar ausencia")</MudText>
+                </div>
+                <MudStack Spacing="4">
+                    <div>
+                        <MudText Class="atp-form-section">Detalle</MudText>
+                        <MudStack Spacing="3">
+                            <MudSelect T="int" @bind-Value="_absence.EmployeeId" Label="Empleado" Required="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+                                @foreach (var employee in _employees)
+                                {
+                                    <MudSelectItem T="int" Value="@employee.Id">@employee.FullName</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <MudSelect T="AbsenceType" @bind-Value="_absence.Type" Label="Tipo" Variant="Variant.Outlined" Margin="Margin.Dense">
+                                @foreach (var type in Enum.GetValues<AbsenceType>())
+                                {
+                                    <MudSelectItem T="AbsenceType" Value="@type">@type</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudStack>
+                    </div>
+                    <div>
+                        <MudText Class="atp-form-section">Periodo</MudText>
+                        <MudGrid Spacing="2">
+                            <MudItem xs="6"><MudDatePicker @bind-Date="_startDate" Label="Inicio" Variant="Variant.Outlined" Margin="Margin.Dense" /></MudItem>
+                            <MudItem xs="6"><MudDatePicker @bind-Date="_endDate" Label="Fin" Variant="Variant.Outlined" Margin="Margin.Dense" /></MudItem>
+                        </MudGrid>
+                    </div>
+                    <MudTextField @bind-Value="_absence.Reason" Label="Motivo" Lines="2" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    <MudSelect T="ApprovalStatus" @bind-Value="_absence.Status" Label="Estado" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var status in Enum.GetValues<ApprovalStatus>())
+                        {
+                            <MudSelectItem T="ApprovalStatus" Value="@status">@status</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudDivider />
+                    <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2">
+                        <MudButton Variant="Variant.Text" OnClick="NewAbsence">Limpiar</MudButton>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Save" OnClick="SaveAbsence">Guardar</MudButton>
+                    </MudStack>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="8">
+            <MudPaper Class="atp-card pa-5">
+                <div class="atp-card-header">
+                    <span class="atp-card-header-icon"><MudIcon Icon="@Icons.Material.Rounded.FactCheck" /></span>
+                    <MudText Class="atp-card-title">Solicitudes</MudText>
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary">@_absences.Count</MudChip>
+                </div>
+                <MudTable Items="_absences" Hover="true" Elevation="0" Class="atp-table" Breakpoint="Breakpoint.Sm">
+                    <HeaderContent>
+                        <MudTh>Empleado</MudTh>
+                        <MudTh>Tipo</MudTh>
+                        <MudTh>Periodo</MudTh>
+                        <MudTh>Dias</MudTh>
+                        <MudTh>Estado</MudTh>
+                        <MudTh Style="text-align:right">Acciones</MudTh>
+                    </HeaderContent>
+                    <RowTemplate Context="absence">
+                        <MudTd DataLabel="Empleado">@absence.Employee?.FullName</MudTd>
+                        <MudTd DataLabel="Tipo">@absence.Type</MudTd>
+                        <MudTd DataLabel="Periodo">@absence.StartDate.ToString("dd/MM/yy") – @absence.EndDate.ToString("dd/MM/yy")</MudTd>
+                        <MudTd DataLabel="Dias">@absence.Days</MudTd>
+                        <MudTd DataLabel="Estado">
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Filled" Color="@ApprovalColor(absence.Status)">@absence.Status</MudChip>
+                        </MudTd>
+                        <MudTd Style="text-align:right">
+                            <MudIconButton Icon="@Icons.Material.Rounded.Edit" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditAbsence(absence))" />
+                        </MudTd>
+                    </RowTemplate>
+                    <NoRecordsContent>
+                        <MudStack AlignItems="AlignItems.Center" Class="py-8" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Rounded.EventAvailable" Size="Size.Large" Class="atp-muted" />
+                            <MudText Class="atp-muted">No hay ausencias registradas.</MudText>
+                        </MudStack>
+                    </NoRecordsContent>
+                </MudTable>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudStack>
+
+@code {
+    private List<Absence> _absences = [];
+    private List<Employee> _employees = [];
+    private Absence _absence = new();
+    private DateTime? _startDate = DateTime.Today;
+    private DateTime? _endDate = DateTime.Today;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        NewAbsence();
+    }
+
+    private async Task LoadAsync()
+    {
+        _absences = await Personnel.GetAbsencesAsync();
+        _employees = await Personnel.GetEmployeesAsync();
+    }
+
+    private void NewAbsence()
+    {
+        _absence = new Absence
+        {
+            EmployeeId = _employees.FirstOrDefault()?.Id ?? 0,
+            Type = AbsenceType.Vacation,
+            Status = ApprovalStatus.Pending
+        };
+        _startDate = DateTime.Today;
+        _endDate = DateTime.Today;
+    }
+
+    private void EditAbsence(Absence absence)
+    {
+        _absence = new Absence
+        {
+            Id = absence.Id,
+            EmployeeId = absence.EmployeeId,
+            Type = absence.Type,
+            StartDate = absence.StartDate,
+            EndDate = absence.EndDate,
+            Reason = absence.Reason,
+            Status = absence.Status
+        };
+        _startDate = absence.StartDate.ToDateTime(TimeOnly.MinValue);
+        _endDate = absence.EndDate.ToDateTime(TimeOnly.MinValue);
+    }
+
+    private async Task SaveAbsence()
+    {
+        _absence.StartDate = DateOnly.FromDateTime(_startDate ?? DateTime.Today);
+        _absence.EndDate = DateOnly.FromDateTime(_endDate ?? DateTime.Today);
+        if (_absence.EndDate < _absence.StartDate)
+        {
+            Snackbar.Add("La fecha de fin no puede ser anterior al inicio.", Severity.Warning);
+            return;
+        }
+
+        await Personnel.SaveAbsenceAsync(_absence);
+        Snackbar.Add("Ausencia guardada.", Severity.Success);
+        await LoadAsync();
+        NewAbsence();
+    }
+
+    private static Color ApprovalColor(ApprovalStatus status) => status switch
+    {
+        ApprovalStatus.Approved => Color.Success,
+        ApprovalStatus.Rejected => Color.Error,
+        _ => Color.Warning
+    };
+}

@@ -1,0 +1,22 @@
+<Router AppAssembly="@typeof(Program).Assembly" AdditionalAssemblies="@AdditionalRouteAssemblies">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <MudContainer MaxWidth="MaxWidth.Medium" Class="py-8">
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Filled">
+                    No se encontro la pantalla solicitada.
+                </MudAlert>
+            </MudContainer>
+        </LayoutView>
+    </NotFound>
+</Router>
+
+@code {
+    private static readonly System.Reflection.Assembly[] AdditionalRouteAssemblies =
+    [
+        typeof(Dashboard).Assembly
+    ];
+}
